@@ -15,7 +15,7 @@ const translations = {
     foot_term: "Términos de Servicio",
     foot_cook: "Política de Cookies",
     foot_safe: "Safety Guidelines",
-    foot_copy: "© 2026 MotoGroup. All rights reserved.",
+    foot_copy: "© 2027 MotoGroup. All rights reserved.",
     
     // Index Page
     desc: "MotoGroup: Rastreo GPS en vivo, telemetría de rodada, alertas de emergencia visibles para todos los integarntes de una rodada, álbumes de recuerdo grupales para volver a vivir las rodadas, muchas funciones más.",
@@ -183,7 +183,7 @@ const translations = {
     foot_term: "Terms of Service",
     foot_cook: "Cookie Policy",
     foot_safe: "Safety Guidelines",
-    foot_copy: "© 2026 MotoGroup. All rights reserved.",
+    foot_copy: "© 2027 MotoGroup. All rights reserved.",
 
     // Index Page
     desc: "MotoGroup: Live GPS tracking, ride telemetry, emergency alerts visible to all ride members, group memory albums to relive your rides, and much more.",
@@ -337,7 +337,32 @@ const translations = {
   }
 };
 
-let currentLang = localStorage.getItem('lang') || 'es';
+const flagIcons = {
+  es: `<svg class="lang-flag" viewBox="0 0 24 16" aria-hidden="true" focusable="false">
+    <rect width="24" height="16" fill="#AA151B"/>
+    <rect y="4" width="24" height="8" fill="#F1BF00"/>
+    <rect x="5" y="5.5" width="3" height="5" rx="0.8" fill="#AA151B"/>
+  </svg>`,
+  en: `<svg class="lang-flag" viewBox="0 0 60 36" aria-hidden="true" focusable="false">
+    <rect width="60" height="36" fill="#012169"/>
+    <path d="M0,0 L60,36 M60,0 L0,36" stroke="#FFFFFF" stroke-width="6"/>
+    <path d="M0,0 L60,36 M60,0 L0,36" stroke="#C8102E" stroke-width="2.5"/>
+    <path d="M30,0 V36 M0,18 H60" stroke="#FFFFFF" stroke-width="10"/>
+    <path d="M30,0 V36 M0,18 H60" stroke="#C8102E" stroke-width="6"/>
+  </svg>`
+};
+
+function getDefaultLanguage() {
+  const savedLang = localStorage.getItem('lang');
+  if (savedLang === 'es' || savedLang === 'en') {
+    return savedLang;
+  }
+
+  const systemLang = (navigator.languages && navigator.languages[0]) || navigator.language || '';
+  return systemLang.toLowerCase().startsWith('es') ? 'es' : 'en';
+}
+
+let currentLang = getDefaultLanguage();
 
 function updateLanguage(lang) {
   currentLang = lang;
@@ -362,7 +387,10 @@ function updateLanguage(lang) {
   if (metaDesc && translations[lang].desc) metaDesc.content = translations[lang].desc;
 
   document.querySelectorAll('.lang-toggle').forEach(btn => {
-    btn.textContent = lang === 'es' ? 'ENG' : 'ES';
+    const label = lang === 'es' ? 'ES' : 'ENG';
+    btn.innerHTML = `${flagIcons[lang]}<span>${label}</span>`;
+    btn.setAttribute('aria-label', lang === 'es' ? 'Cambiar idioma a inglés' : 'Switch language to Spanish');
+    btn.title = lang === 'es' ? 'Switch to English' : 'Cambiar a español';
   });
 
   if (typeof updatePricingPeriod === 'function') {
